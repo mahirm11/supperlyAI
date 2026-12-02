@@ -1,0 +1,187 @@
+{
+  "note": "Raw USDA FoodData Central API responses (public domain, CC0). api_key removed from all recorded params.",
+  "files": {
+    "search_chicken_breast.json": {
+      "method": "POST",
+      "path": "/foods/search",
+      "params": {},
+      "json": {
+        "query": "chicken breast",
+        "dataType": [
+          "Foundation",
+          "SR Legacy",
+          "Survey (FNDDS)"
+        ],
+        "pageSize": 5
+      },
+      "fetched_at": "2026-12-01T23:49:16+00:00"
+    },
+    "search_white_rice.json": {
+      "method": "POST",
+      "path": "/foods/search",
+      "params": {},
+      "json": {
+        "query": "white rice",
+        "dataType": [
+          "Foundation",
+          "SR Legacy",
+          "Survey (FNDDS)"
+        ],
+        "pageSize": 5
+      },
+      "fetched_at": "2026-12-01T23:49:17+00:00"
+    },
+    "search_broccoli.json": {
+      "method": "POST",
+      "path": "/foods/search",
+      "params": {},
+      "json": {
+        "query": "broccoli",
+        "dataType": [
+          "Foundation",
+          "SR Legacy",
+          "Survey (FNDDS)"
+        ],
+        "pageSize": 5
+      },
+      "fetched_at": "2026-12-01T23:49:18+00:00"
+    },
+    "search_pizza.json": {
+      "method": "POST",
+      "path": "/foods/search",
+      "params": {},
+      "json": {
+        "query": "pizza",
+        "dataType": [
+          "Foundation",
+          "SR Legacy",
+          "Survey (FNDDS)"
+        ],
+        "pageSize": 5
+      },
+      "fetched_at": "2026-12-01T23:49:19+00:00"
+    },
+    "food_2759004.json": {
+      "method": "GET",
+      "path": "/food/2759004",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:20+00:00"
+    },
+    "food_2705964.json": {
+      "method": "GET",
+      "path": "/food/2705964",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:21+00:00"
+    },
+    "food_2708990.json": {
+      "method": "GET",
+      "path": "/food/2708990",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:21+00:00"
+    },
+    "food_2779250.json": {
+      "method": "GET",
+      "path": "/food/2779250",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:23+00:00"
+    },
+    "food_2709656.json": {
+      "method": "GET",
+      "path": "/food/2709656",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:23+00:00"
+    },
+    "food_2709643.json": {
+      "method": "GET",
+      "path": "/food/2709643",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:24+00:00"
+    },
+    "food_2708008.json": {
+      "method": "GET",
+      "path": "/food/2708008",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:25+00:00"
+    },
+    "food_2708507.json": {
+      "method": "GET",
+      "path": "/food/2708507",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:49:25+00:00"
+    },
+    "foods_batch.json": {
+      "method": "POST",
+      "path": "/foods",
+      "params": {},
+      "json": {
+        "fdcIds": [
+          2759004,
+          2705964,
+          2708990,
+          2779250,
+          2709656,
+          2709643,
+          2708008,
+          2708507
+        ],
+        "format": "full"
+      },
+      "fetched_at": "2026-12-01T23:49:29+00:00"
+    },
+    "search_chicken_breast_roasted_sr_legacy.json": {
+      "method": "POST",
+      "path": "/foods/search",
+      "params": {},
+      "json": {
+        "query": "chicken breast roasted",
+        "dataType": [
+          "SR Legacy"
+        ],
+        "pageSize": 5
+      },
+      "fetched_at": "2026-12-01T23:55:47+00:00"
+    },
+    "food_174608.json": {
+      "method": "GET",
+      "path": "/food/174608",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:55:48+00:00"
+    },
+    "food_172963.json": {
+      "method": "GET",
+      "path": "/food/172963",
+      "params": {
+        "format": "full"
+      },
+      "json": null,
+      "fetched_at": "2026-12-01T23:55:49+00:00"
+    }
+  }
+}
