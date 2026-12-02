@@ -38,7 +38,8 @@ class Per100g:
     protein_g: float | None
     carbs_g: float | None
     fat_g: float | None
-    # Which USDA source gave kcal: "1008" | "2048" | "2047" | "kJ" | "atwater_computed".
+    # Which USDA source gave kcal: "1008" | "2048" | "2047" | "kJ" | "atwater_computed",
+    # or "none" when kcal is None.
     energy_source: str = "1008"
     # Branded foods can be per 100 ml; grams can't be applied to those.
     basis_unit: Literal["g", "ml"] = "g"
