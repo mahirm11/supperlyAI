@@ -1,0 +1,10 @@
+# YOLOv8 dataset config. No `path:` key, so Ultralytics resolves
+# train/val relative to this file's folder.
+train: images/train
+val: images/val
+
+# Placeholder classes: replace with your real food classes.
+# IDs must match the first number on each line of the label .txt files.
+names:
+  0: food 1
+  1: food 2

@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# Ultralytics training output and auto-downloaded base weights
+ml/runs/
+yolov8*.pt
