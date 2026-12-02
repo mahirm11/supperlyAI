@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getSupabaseClient } from './lib/supabaseClient.js'
 import { ProfileForm } from './profile/ProfileForm.jsx'
+import { SignedInNutrition } from './pages/SignedInNutrition.tsx'
 import './App.css'
 
 function App() {
@@ -88,6 +89,11 @@ function App() {
     setNotice('')
   }
 
+  const view = new URLSearchParams(window.location.search).get('view')
+  if (session && (view === 'dashboard' || view === 'goals')) {
+    return <SignedInNutrition key={session.user.id} userId={session.user.id} view={view} />
+  }
+
   return (
     <main className="page">
       <div className="signup-container">
@@ -98,6 +104,7 @@ function App() {
           <>
             <h2>Account</h2>
             <p>Signed in as {session.user.email}.</p>
+            <p><a href="?view=dashboard">Nutrition dashboard</a> · <a href="?view=goals">Edit nutrition goals</a></p>
             <ProfileForm key={session.user.id} userId={session.user.id} />
             <button type="button" onClick={signOut} disabled={pending}>
               {pending ? 'Signing out…' : 'Sign out'}

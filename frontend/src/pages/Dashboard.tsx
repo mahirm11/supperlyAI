@@ -1,6 +1,8 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { nutrientLabels } from '../nutrition/labels.ts'
+import { nutrientKeys } from '../nutrition/types.ts'
 import type { Meal } from '../nutrition/types.ts'
-import { aggregateMeals, localDayBounds, mealsOnLocalDate } from '../utils/nutritionAggregation.ts'
+import { aggregateMeals, formatNutrient, localDayBounds, mealsOnLocalDate } from '../utils/nutritionAggregation.ts'
 import type { NutritionServices } from '../services/nutrition.ts'
 import { useNutritionGoals } from '../services/useNutritionGoals.ts'
 import { MealHistory } from '../components/MealHistory.tsx'
@@ -11,32 +13,37 @@ type MealState =
   | { status: 'loading' | 'error' }
   | { status: 'ready'; meals: readonly Meal[] }
 
-export function Dashboard({ services, goalsHref, logHref, profileHref, fictional = false }: {
+export function Dashboard({ services, goalsHref, logHref, profileHref, fictional = false, mealsAvailable = true }: {
   services: NutritionServices
   goalsHref: string
   logHref?: string
   profileHref?: string
   fictional?: boolean
+  mealsAvailable?: boolean
 }) {
   const [date, setDate] = useState(() => new Date())
-  const [mealState, setMealState] = useState<MealState>({ status: 'loading' })
+  const [mealResult, setMealResult] = useState<{ day: number; request: number; state: MealState } | null>(null)
   const day = localDayBounds(date).start.getTime()
   const [request, setRequest] = useState(0)
+  const mealState: MealState = mealResult?.day === day && mealResult.request === request
+    ? mealResult.state
+    : { status: 'loading' }
   const { state: goals, retry: retryGoals } = useNutritionGoals(services)
 
   useEffect(() => {
+    if (!mealsAvailable) return
     let active = true
     const reference = new Date(day)
     const { start, end } = localDayBounds(reference)
-    setMealState({ status: 'loading' })
     services.readMeals(start, end).then(
-      meals => { if (active) setMealState({ status: 'ready', meals: mealsOnLocalDate(meals, reference) }) },
-      () => { if (active) setMealState({ status: 'error' }) },
+      meals => { if (active) setMealResult({ day, request, state: { status: 'ready', meals: mealsOnLocalDate(meals, reference) } }) },
+      () => { if (active) setMealResult({ day, request, state: { status: 'error' } }) },
     )
     return () => { active = false }
-  }, [services, day, request])
+  }, [services, day, request, mealsAvailable])
 
   useEffect(() => {
+    if (!mealsAvailable) return
     const updateDay = () => setDate(new Date())
     const refresh = () => {
       updateDay()
@@ -51,7 +58,7 @@ export function Dashboard({ services, goalsHref, logHref, profileHref, fictional
       window.clearTimeout(timer)
       window.removeEventListener('focus', refresh)
     }
-  }, [services, day])
+  }, [services, day, mealsAvailable])
 
   const targets = goals.status === 'ready' ? goals.saved?.targets ?? goals.estimate : null
   const total = mealState.status === 'ready' ? aggregateMeals(mealState.meals) : null
@@ -74,11 +81,24 @@ export function Dashboard({ services, goalsHref, logHref, profileHref, fictional
           {goals.saved ? 'Using saved goals.' : targets ? 'Using estimated goals.' : 'Set your goals to see daily progress.'}
         </p>
       )}
-      {mealState.status === 'loading' && <p role="status">Loading today’s meals…</p>}
-      {mealState.status === 'error' && (
+      {mealsAvailable && mealState.status === 'loading' && <p role="status">Loading today’s meals…</p>}
+      {mealsAvailable && mealState.status === 'error' && (
         <div role="alert">Couldn’t load meals. <button onClick={() => setRequest(value => value + 1)}>Retry meals</button></div>
       )}
-      {mealState.status === 'ready' && total && (
+      {!mealsAvailable && (
+        <section className="nutrition-panel" aria-label="Daily targets">
+          <h2>Daily targets</h2>
+          {targets && (
+            <dl className="nutrition-details">
+              {nutrientKeys.map(key => (
+                <div key={key}><dt>{nutrientLabels[key]}</dt><dd>{formatNutrient(targets[key], key)}</dd></div>
+              ))}
+            </dl>
+          )}
+          <p>Meal data will appear here when meal logging is connected.</p>
+        </section>
+      )}
+      {mealsAvailable && mealState.status === 'ready' && total && (
         <div className="nutrition-grid">
           <section className="nutrition-panel" aria-labelledby="intake-title">
             <h2 id="intake-title">Daily intake</h2>
