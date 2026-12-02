@@ -22,9 +22,11 @@ SupperlyAI is in its earliest stage. Almost every directory holds only a `.gitke
 
 ## Environment
 
-- Python 3.14 in a local `.venv` at the repo root (the notebook kernel is ".venv (3.14.0)").
+- ML notebook: Python 3.14 `.venv` (the notebook kernel is ".venv (3.14.0)").
+- Backend: Python 3.15 in a root `.venv` (create with `python3 -m venv .venv`).
 - PyTorch is the CPU build (`2.15.0+cpu`), so CUDA isn't available. Plan for CPU inference and training speed.
-- `requirements.txt` is empty. When you add a dependency, also add it to `requirements.txt` (at least `ultralytics`, `torch`, `pillow`, `matplotlib`) so `pip install -r requirements.txt` rebuilds the environment.
+- Root `requirements.txt` belongs to the ML work (at least `ultralytics`, `torch`, `pillow`, `matplotlib`).
+- Backend dependencies go in `backend/requirements.txt` (runtime) and `backend/requirements-dev.txt` (tests). Install with `pip install -r backend/requirements-dev.txt`.
 
 ## Git workflow
 - Create feature branches from `develop` (e.g. `feature/nutrition-logging`).
@@ -40,4 +42,4 @@ SupperlyAI is in its earliest stage. Almost every directory holds only a `.gitke
 ## Secrets and shared files
 - The API key lives in `backend/.env` (gitignored). Variable names are in `backend/.env.example`.
 - Never read, print or log `.env` contents. Never put keys in frontend code.
-- Ask before editing shared files: `.gitignore`, `requirements.txt`, anything in `ml/`.
+- Ask before editing shared files: `.gitignore`, the root `requirements.txt`, anything in `ml/`.
