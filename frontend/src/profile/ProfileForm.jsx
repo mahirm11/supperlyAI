@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react'
 import { getSupabaseClient } from '../lib/supabaseClient.js'
 
 const profileColumns = 'age_years,height_cm,weight_kg,activity,goal,equation_sex'
+const kilogramsPerPound = 0.45359237
+
+function toKilograms(value, unit) {
+  return value === '' ? null : Number(value) * (unit === 'lb' ? kilogramsPerPound : 1)
+}
 
 export function ProfileForm({ userId }) {
   const [profile, setProfile] = useState(undefined)
@@ -10,6 +15,11 @@ export function ProfileForm({ userId }) {
   const [saveState, setSaveState] = useState('idle')
   const [heightUnit, setHeightUnit] = useState('cm')
   const [heightInput, setHeightInput] = useState(null)
+  const [weightUnit, setWeightUnit] = useState('kg')
+  const [weightInput, setWeightInput] = useState(null)
+  const weightKg = weightInput === null
+    ? profile?.weight_kg ?? null
+    : toKilograms(weightInput.value, weightInput.unit)
 
   useEffect(() => {
     let active = true
@@ -38,10 +48,14 @@ export function ProfileForm({ userId }) {
       setSaveState('invalid-height')
       return
     }
+    if (weightKg === null || !Number.isFinite(weightKg) || weightKg < 1 || weightKg > 1000) {
+      setSaveState('invalid-weight')
+      return
+    }
     const values = {
       age_years: Number(fields.get('age_years')),
       height_cm: heightCm,
-      weight_kg: Number(fields.get('weight_kg')),
+      weight_kg: weightKg,
       activity: fields.get('activity'),
       goal: fields.get('goal'),
       equation_sex: fields.get('equation_sex') || null,
@@ -75,6 +89,13 @@ export function ProfileForm({ userId }) {
   const feet = totalInches === null ? '' : Math.floor(totalInches / 12)
   const inches = totalInches === null ? '' : Number((totalInches % 12).toFixed(2))
   const saving = saveState === 'saving'
+  let displayedWeight = weightKg ?? ''
+  if (weightInput?.unit === weightUnit) {
+    displayedWeight = weightInput.value
+  } else if (weightKg !== null && (weightUnit === 'lb' || weightInput !== null)) {
+    const convertedWeight = weightUnit === 'lb' ? weightKg / kilogramsPerPound : weightKg
+    displayedWeight = Number(convertedWeight.toFixed(2))
+  }
 
   return (
     <form className="signup-form" onSubmit={save} onChange={() => setSaveState('idle')}>
@@ -112,9 +133,19 @@ export function ProfileForm({ userId }) {
         </>
       )}
       {saveState === 'invalid-height' && <p role="alert">Enter a height between 1 and 300 cm (maximum about 9 ft 10 in).</p>}
-      <label htmlFor="profile-weight">Weight (kg)</label>
-      <input id="profile-weight" name="weight_kg" type="number" min="1" max="1000" step="any"
-        defaultValue={profile?.weight_kg} disabled={saveState === 'saving'} required />
+      <label htmlFor="profile-weight-unit">Weight unit</label>
+      <select id="profile-weight-unit" value={weightUnit} disabled={saving}
+        onChange={event => setWeightUnit(event.target.value)}>
+        <option value="kg">Kilograms (kg)</option>
+        <option value="lb">Pounds (lb)</option>
+      </select>
+      <label htmlFor="profile-weight">Weight ({weightUnit})</label>
+      <input id="profile-weight" name="weight" type="number" step="any" value={displayedWeight}
+        onChange={event => setWeightInput({ value: event.target.value, unit: weightUnit })}
+        disabled={saving} required />
+      {saveState === 'invalid-weight' && (
+        <p role="alert">Enter a weight between 1 and 1,000 kg (about 2.2 to 2,204.6 lb).</p>
+      )}
       <label htmlFor="profile-activity">Activity level</label>
       <select id="profile-activity" name="activity" defaultValue={profile?.activity ?? ''}
         disabled={saveState === 'saving'} required>
@@ -135,8 +166,8 @@ export function ProfileForm({ userId }) {
       <select id="profile-sex" name="equation_sex" defaultValue={profile?.equation_sex ?? ''}
         disabled={saveState === 'saving'} aria-describedby="profile-sex-help">
         <option value="">Skip and set goals manually</option>
-        <option value="female">Female equation</option>
-        <option value="male">Male equation</option>
+        <option value="female">Female</option>
+        <option value="male">Male</option>
       </select>
       <p id="profile-sex-help">The calorie equation also requires an age from 19 to 78.</p>
       <button type="submit" disabled={saveState === 'saving'}>
