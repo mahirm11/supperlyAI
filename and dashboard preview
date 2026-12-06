@@ -1,0 +1,1005 @@
+[1mdiff --git a/docs/nutrition-goals.md b/docs/nutrition-goals.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b5e01e0[m
+[1m--- /dev/null[m
+[1m+++ b/docs/nutrition-goals.md[m
+[36m@@ -0,0 +1,90 @@[m
+[32m+[m[32m﻿# Nutrition goals and daily totals[m
+[32m+[m
+[32m+[m[32m## Estimation[m
+[32m+[m
+[32m+[m[32mBasal metabolic rate is energy used under standardized resting conditions. The[m
+[32m+[m[32mMifflin–St Jeor study estimated resting energy expenditure (REE). SupperlyAI uses[m
+[32m+[m[32mthat estimate as the resting component of total daily energy expenditure (TDEE),[m
+[32m+[m[32mwhich also includes activity and digestion.[m
+[32m+[m
+[32m+[m[32m1. Calculate REE in kcal/day as[m
+[32m+[m[32m   `9.99 × weightKg + 6.25 × heightCm − 4.92 × ageYears + coefficient`.[m
+[32m+[m[32m   The study's male and female coefficients are +5 and −161.[m
+[32m+[m[32m2. Multiply REE by 1.55 (sedentary/light), 1.80 (active/moderate), or 2.20[m
+[32m+[m[32m   (vigorous) for estimated TDEE. The app uses representative values from the[m
+[32m+[m[32m   FAO activity ranges as a rough approximation. Confirm the mapping when the[m
+[32m+[m[32m   onboarding activity categories are available.[m
+[32m+[m[32m3. Multiply estimated TDEE by 0.90 for lose, 1.00 for maintain, or 1.10 for gain.[m
+[32m+[m[32m   These are product defaults and have no associated prediction of weight change.[m
+[32m+[m[32m4. Allocate 20% of target energy to protein, 50% to carbohydrates, and 30% to[m
+[32m+[m[32m   fat. Convert the shares to grams at 4, 4, and 9 kcal/g, respectively.[m
+[32m+[m[32m   Round each output independently after calculating it at full precision.[m
+[32m+[m
+[32m+[m[32mFor a fictional 30-year-old at 175 cm and 75 kg using the male coefficient,[m
+[32m+[m[32mREE is 749.25 + 1093.75 − 147.60 + 5 = 1700.40 kcal/day. At moderate[m
+[32m+[m[32mactivity, TDEE is 1700.40 × 1.80 = 3060.72 kcal/day. The lose target is[m
+[32m+[m[32m3060.72 × 0.90 = 2754.648 kcal/day. Rounded outputs are 2755 kcal, 138 g[m
+[32m+[m[32mprotein, 344 g carbohydrates, and 92 g fat.[m
+[32m+[m
+[32m+[m[32mThis is a deterministic calculation using a published regression equation.[m
+[32m+[m[32mIt gives general estimates for adults and does not provide medical guidance.[m
+[32m+[m[32mThe estimator accepts whole ages 19–78, the range of the original sample.[m
+[32m+[m[32mMissing or invalid inputs return a reason for the interface to show alongside[m
+[32m+[m[32ma manual option. The estimate can also be unsuitable for needs outside the[m
+[32m+[m[32mmodel, such as pregnancy or lactation. Use the equation input explicitly[m
+[32m+[m[32mprovided by the user. Height and weight must be finite and positive.[m
+[32m+[m
+[32m+[m[32mManual targets require positive calories and finite, nonnegative macro grams.[m
+[32m+[m[32mThe validator reports the signed difference between energy implied by macros[m
+[32m+[m[32mand the entered calorie target. A difference greater than 9 kcal in either[m
+[32m+[m[32mdirection triggers a warning. Independent rounding of all four estimates[m
+[32m+[m[32mcan account for up to 9 kcal. A mismatch still permits saving.[m
+[32m+[m
+[32m+[m[32m## Daily totals[m
+[32m+[m
+[32m+[m[32mThe meal adapter supplies authorized meals and consumption timestamps with[m
+[32m+[m[32ma UTC or explicit offset. The utilities use browser-local midnight through[m
+[32m+[m[32mthe following local midnight, with an exclusive end. Use the same bounds[m
+[32m+[m[32mwhen querying the data source. A supplied meal total takes precedence.[m
+[32m+[m[32mWhen a total is missing, sum the logged item quantities' nutrient values.[m
+[32m+[m[32mKeep the meal reads and refresh logic in the service layer when connecting[m
+[32m+[m[32mthe dashboard. A zero target has no percentage. Show the amount over target[m
+[32m+[m[32mwhile capping the progress bar at 100%.[m
+[32m+[m
+[32m+[m[32m## Running the tests[m
+[32m+[m
+[32m+[m[32mRun `node --test tests/frontend/nutrition.test.mjs` from the repository root[m
+[32m+[m[32mwith Node 24. The tests use Node's TypeScript stripping and fictional data.[m
+[32m+[m[32mShared TypeScript and Vite configuration will be handled during integration.[m
+[32m+[m
+[32m+[m[32m## Sources[m
+[32m+[m
+[32m+[m[32m- [Mifflin et al., resting energy expenditure equation](https://pubmed.ncbi.nlm.nih.gov/2305711/)[m
+[32m+[m[32m- [FAO/WHO/UNU, adult physical activity levels](https://www.fao.org/4/Y5686e/y5686e07.htm)[m
+[32m+[m[32m- [Hall et al., weight change and energy imbalance](https://www.sciencedirect.com/science/article/pii/S014067361160812X)[m
+[32m+[m[32m- [Health Canada, adult macronutrient reference ranges](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html)[m
+[32m+[m[32m- [FDA, general energy conversion factors](https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol2/xhtml/CFR-2025-title21-vol2-sec101-9.html)[m
+[32m+[m
+[32m+[m[32m## Stage 2 preview[m
+[32m+[m
+[32m+[m[32mMount the named `NutritionPreview` export from[m
+[32m+[m[32m`frontend/src/pages/NutritionPreview.tsx` in an isolated React/Vite entry[m
+[32m+[m[32mwith automatic JSX enabled. The preview uses a fictional profile and[m
+[32m+[m[32mmeals, and stores explicit goal saves in the current browser's local[m
+[32m+[m[32mstorage. Dashboard and Goals accept a `NutritionServices` adapter and[m
+[32m+[m[32mnavigation destinations as props. The preview supplies only the routes[m
+[32m+[m[32mit implements.[m
+[32m+[m
+[32m+[m[32mUse the following query parameters to exercise the preview states.[m
+[32m+[m
+[32m+[m[32m| Query parameter | State |[m
+[32m+[m[32m| --- | --- |[m
+[32m+[m[32m| `view=goals` | Goal editor |[m
+[32m+[m[32m| `meals=empty` | Empty history |[m
+[32m+[m[32m| `meals=over` | Intake over the estimate |[m
+[32m+[m[32m| `meals=error` | Meal load failure |[m
+[32m+[m[32m| `profile=missing` | Unavailable estimate and manual entry |[m
+[32m+[m[32m| `goals=error` | Goal load failure |[m
+[32m+[m
+[32m+[m[32mRun the domain and fixture suites with[m
+[32m+[m[32m`node --test tests/frontend/nutrition.test.mjs tests/frontend/nutrition-preview.test.mjs`.[m
+[1mdiff --git a/frontend/src/components/MealHistory.tsx b/frontend/src/components/MealHistory.tsx[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ddbce7d[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/components/MealHistory.tsx[m
+[36m@@ -0,0 +1,36 @@[m
+[32m+[m[32m﻿import type { Meal, Nutrition } from '../nutrition/types.ts'[m
+[32m+[m[32mimport { nutrientKeys } from '../nutrition/types.ts'[m
+[32m+[m[32mimport { nutrientLabels } from '../nutrition/labels.ts'[m
+[32m+[m[32mimport { formatNutrient, mealNutrition } from '../utils/nutritionAggregation.ts'[m
+[32m+[m
+[32m+[m[32mfunction NutritionDetails({ nutrition }: { nutrition: Nutrition }) {[m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <dl className="nutrition-details">[m
+[32m+[m[32m      {nutrientKeys.map(key => ([m
+[32m+[m[32m        <div key={key}><dt>{nutrientLabels[key]}</dt><dd>{formatNutrient(nutrition[key], key)}</dd></div>[m
+[32m+[m[32m      ))}[m
+[32m+[m[32m    </dl>[m
+[32m+[m[32m  )[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function MealHistory({ meals, total }: { meals: readonly Meal[]; total: Nutrition }) {[m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <section className="nutrition-panel" aria-label="Meal history">[m
+[32m+[m[32m      <h2>Meal history</h2>[m
+[32m+[m[32m      {meals.length === 0 && <p>No meals logged today.</p>}[m
+[32m+[m[32m      <ul className="nutrition-meals">[m
+[32m+[m[32m        {meals.map(meal => ([m
+[32m+[m[32m          <li key={meal.id}>[m
+[32m+[m[32m            <h3>Meal · <time dateTime={meal.consumedAt}>[m
+[32m+[m[32m              {new Date(meal.consumedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}[m
+[32m+[m[32m            </time></h3>[m
+[32m+[m[32m            {meal.items.length > 0 && <ul>{meal.items.map(item => <li key={item.id}>{item.name}</li>)}</ul>}[m
+[32m+[m[32m            <NutritionDetails nutrition={mealNutrition(meal)} />[m
+[32m+[m[32m          </li>[m
+[32m+[m[32m        ))}[m
+[32m+[m[32m      </ul>[m
+[32m+[m[32m      <h3>Daily total</h3>[m
+[32m+[m[32m      <NutritionDetails nutrition={total} />[m
+[32m+[m[32m    </section>[m
+[32m+[m[32m  )[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/components/NutritionProgress.tsx b/frontend/src/components/NutritionProgress.tsx[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c7e8842[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/components/NutritionProgress.tsx[m
+[36m@@ -0,0 +1,33 @@[m
+[32m+[m[32m﻿import { formatNutrient, nutrientProgress } from '../utils/nutritionAggregation.ts'[m
+[32m+[m[32mimport type { Nutrient } from '../nutrition/types.ts'[m
+[32m+[m[32mimport { nutrientLabels } from '../nutrition/labels.ts'[m
+[32m+[m
+[32m+[m[32mexport function NutritionProgress({ nutrient, consumed, target }: {[m
+[32m+[m[32m  nutrient: Nutrient[m
+[32m+[m[32m  consumed: number[m
+[32m+[m[32m  target?: number[m
+[32m+[m[32m}) {[m
+[32m+[m[32m  const format = (value: number) => formatNutrient(value, nutrient)[m
+[32m+[m[32m  const progress = target === undefined ? null : nutrientProgress(consumed, target)[m
+[32m+[m[32m  const label = nutrientLabels[nutrient][m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <div className={nutrient === 'kcal' ? 'nutrition-calories' : 'nutrition-macro'}>[m
+[32m+[m[32m      <h3>{label}</h3>[m
+[32m+[m[32m      <p className="nutrition-values">[m
+[32m+[m[32m        <strong>{format(consumed)}</strong>[m
+[32m+[m[32m        {target === undefined ? ' consumed' : <> / {format(target)} target</>}[m
+[32m+[m[32m      </p>[m
+[32m+[m[32m      {progress && ([m
+[32m+[m[32m        <>[m
+[32m+[m[32m          {progress.percentage !== null && ([m
+[32m+[m[32m            <progress aria-label={label} value={progress.fillPercentage} max={100} />[m
+[32m+[m[32m          )}[m
+[32m+[m[32m          <p className={progress.over > 0 ? 'nutrition-over' : 'nutrition-muted'}>[m
+[32m+[m[32m            {progress.over > 0 ? `${format(progress.over)} over target` : `${format(progress.remaining)} remaining`}[m
+[32m+[m[32m            {progress.percentage !== null && ` · ${Math.round(progress.percentage)}%`}[m
+[32m+[m[32m          </p>[m
+[32m+[m[32m        </>[m
+[32m+[m[32m      )}[m
+[32m+[m[32m    </div>[m
+[32m+[m[32m  )[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/nutrition/labels.ts b/frontend/src/nutrition/labels.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..0396850[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/nutrition/labels.ts[m
+[36m@@ -0,0 +1,5 @@[m
+[32m+[m[32m﻿import type { Nutrient } from '../nutrition/types.ts'[m
+[32m+[m
+[32m+[m[32mexport const nutrientLabels: Record<Nutrient, string> = {[m
+[32m+[m[32m  kcal: 'Calories', proteinG: 'Protein', carbsG: 'Carbohydrates', fatG: 'Fat',[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/nutrition/types.ts b/frontend/src/nutrition/types.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..cac5ef8[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/nutrition/types.ts[m
+[36m@@ -0,0 +1,32 @@[m
+[32m+[m[32mexport interface Nutrition {[m
+[32m+[m[32m  kcal: number[m
+[32m+[m[32m  proteinG: number[m
+[32m+[m[32m  carbsG: number[m
+[32m+[m[32m  fatG: number[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport interface NutritionProfile {[m
+[32m+[m[32m  ageYears?: number | null[m
+[32m+[m[32m  heightCm?: number | null[m
+[32m+[m[32m  weightKg?: number | null[m
+[32m+[m[32m  activity?: 'light' | 'moderate' | 'vigorous' | null[m
+[32m+[m[32m  goal?: 'lose' | 'maintain' | 'gain' | null[m
+[32m+[m[32m  equationSex?: 'male' | 'female' | null[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport interface MealItem {[m
+[32m+[m[32m  id: string[m
+[32m+[m[32m  name: string[m
+[32m+[m[32m  nutrition: Nutrition[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport interface Meal {[m
+[32m+[m[32m  id: string[m
+[32m+[m[32m  userId: string[m
+[32m+[m[32m  consumedAt: string[m
+[32m+[m[32m  items: readonly MealItem[][m
+[32m+[m[32m  totals?: Nutrition | null[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport const nutrientKeys = ['kcal', 'proteinG', 'carbsG', 'fatG'] as const[m
+[32m+[m[32mexport type Nutrient = (typeof nutrientKeys)[number][m
+[1mdiff --git a/frontend/src/pages/Dashboard.tsx b/frontend/src/pages/Dashboard.tsx[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ddaf40e[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/pages/Dashboard.tsx[m
+[36m@@ -0,0 +1,97 @@[m
+[32m+[m[32m﻿import { useEffect, useState } from 'react'[m
+[32m+[m[32mimport type { Meal } from '../nutrition/types.ts'[m
+[32m+[m[32mimport { aggregateMeals, localDayBounds, mealsOnLocalDate } from '../utils/nutritionAggregation.ts'[m
+[32m+[m[32mimport type { NutritionServices } from '../services/nutrition.ts'[m
+[32m+[m[32mimport { useNutritionGoals } from '../services/useNutritionGoals.ts'[m
+[32m+[m[32mimport { MealHistory } from '../components/MealHistory.tsx'[m
+[32m+[m[32mimport { NutritionProgress } from '../components/NutritionProgress.tsx'[m
+[32m+[m[32mimport '../styles/dashboard.css'[m
+[32m+[m
+[32m+[m[32mtype MealState =[m
+[32m+[m[32m  | { status: 'loading' | 'error' }[m
+[32m+[m[32m  | { status: 'ready'; meals: readonly Meal[] }[m
+[32m+[m
+[32m+[m[32mexport function Dashboard({ services, goalsHref, logHref, profileHref, fictional = false }: {[m
+[32m+[m[32m  services: NutritionServices[m
+[32m+[m[32m  goalsHref: string[m
+[32m+[m[32m  logHref?: string[m
+[32m+[m[32m  profileHref?: string[m
+[32m+[m[32m  fictional?: boolean[m
+[32m+[m[32m}) {[m
+[32m+[m[32m  const [date, setDate] = useState(() => new Date())[m
+[32m+[m[32m  const [mealState, setMealState] = useState<MealState>({ status: 'loading' })[m
+[32m+[m[32m  const day = localDayBounds(date).start.getTime()[m
+[32m+[m[32m  const [request, setRequest] = useState(0)[m
+[32m+[m[32m  const { state: goals, retry: retryGoals } = useNutritionGoals(services)[m
+[32m+[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    let active = true[m
+[32m+[m[32m    const reference = new Date(day)[m
+[32m+[m[32m    const { start, end } = localDayBounds(reference)[m
+[32m+[m[32m    setMealState({ status: 'loading' })[m
+[32m+[m[32m    services.readMeals(start, end).then([m
+[32m+[m[32m      meals => { if (active) setMealState({ status: 'ready', meals: mealsOnLocalDate(meals, reference) }) },[m
+[32m+[m[32m      () => { if (active) setMealState({ status: 'error' }) },[m
+[32m+[m[32m    )[m
+[32m+[m[32m    return () => { active = false }[m
+[32m+[m[32m  }, [services, day, request])[m
+[32m+[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    const updateDay = () => setDate(new Date())[m
+[32m+[m[32m    const refresh = () => {[m
+[32m+[m[32m      updateDay()[m
+[32m+[m[32m      setRequest(value => value + 1)[m
+[32m+[m[32m    }[m
+[32m+[m[32m    const unsubscribe = services.subscribeToMeals?.(refresh)[m
+[32m+[m[32m    const midnight = localDayBounds(new Date(day)).end[m
+[32m+[m[32m    const timer = window.setTimeout(updateDay, Math.max(0, midnight.getTime() - Date.now()) + 10)[m
+[32m+[m[32m    window.addEventListener('focus', refresh)[m
+[32m+[m[32m    return () => {[m
+[32m+[m[32m      unsubscribe?.()[m
+[32m+[m[32m      window.clearTimeout(timer)[m
+[32m+[m[32m      window.removeEventListener('focus', refresh)[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }, [services, day])[m
+[32m+[m
+[32m+[m[32m  const targets = goals.status === 'ready' ? goals.saved?.targets ?? goals.estimate : null[m
+[32m+[m[32m  const total = mealState.status === 'ready' ? aggregateMeals(mealState.meals) : null[m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <main className="nutrition-shell">[m
+[32m+[m[32m      <header className="nutrition-header">[m
+[32m+[m[32m        {fictional && <p className="nutrition-fixture">Fictional data preview</p>}[m
+[32m+[m[32m        <h1>Today’s nutrition</h1>[m
+[32m+[m[32m        <p>{date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>[m
+[32m+[m[32m        <nav aria-label="Nutrition navigation">[m
+[32m+[m[32m          {logHref ? <a className="nutrition-primary" href={logHref}>Log a meal</a> : <span>Meal logging unavailable</span>}[m
+[32m+[m[32m          <a href={goalsHref}>Edit nutrition goals</a>[m
+[32m+[m[32m          {profileHref ? <a href={profileHref}>Profile</a> : <span>Profile unavailable</span>}[m
+[32m+[m[32m        </nav>[m
+[32m+[m[32m      </header>[m
+[32m+[m[32m      {goals.status === 'loading' && <p role="status">Loading nutrition goals…</p>}[m
+[32m+[m[32m      {goals.status === 'error' && <div role="alert">Couldn’t load nutrition goals. <button onClick={retryGoals}>Retry goals</button></div>}[m
+[32m+[m[32m      {goals.status === 'ready' && ([m
+[32m+[m[32m        <p className="nutrition-muted">[m
+[32m+[m[32m          {goals.saved ? 'Using saved goals.' : targets ? 'Using estimated goals.' : 'Set your goals to see daily progress.'}[m
+[32m+[m[32m        </p>[m
+[32m+[m[32m      )}[m
+[32m+[m[32m      {mealState.status === 'loading' && <p role="status">Loading today’s meals…</p>}[m
+[32m+[m[32m      {mealState.status === 'error' && ([m
+[32m+[m[32m        <div role="alert">Couldn’t load meals. <button onClick={() => setRequest(value => value + 1)}>Retry meals</button></div>[m
+[32m+[m[32m      )}[m
+[32m+[m[32m      {mealState.status === 'ready' && total && ([m
+[32m+[m[32m        <div className="nutrition-grid">[m
+[32m+[m[32m          <section className="nutrition-panel" aria-labelledby="intake-title">[m
+[32m+[m[32m            <h2 id="intake-title">Daily intake</h2>[m
+[32m+[m[32m            <NutritionProgress nutrient="kcal" consumed={total.kcal} target={targets?.kcal} />[m
+[32m+[m[32m            <div className="nutrition-macros">[m
+[32m+[m[32m              {(['proteinG', 'carbsG', 'fatG'] as const).map(nutrient => ([m
+[32m+[m[32m                <NutritionProgress key={nutrient} nutrient={nutrient} consumed={total[nutrient]} target={targets?.[nutrient]} />[m
+[32m+[m[32m              ))}[m
+[32m+[m[32m            </div>[m
+[32m+[m[32m          </section>[m
+[32m+[m[32m          <MealHistory meals={mealState.meals} total={total} />[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m      )}[m
+[32m+[m[32m    </main>[m
+[32m+[m[32m  )[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/pages/Goals.tsx b/frontend/src/pages/Goals.tsx[m
+[1mnew file mode 100644[m
+[1mindex 0000000..fecaabc[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/pages/Goals.tsx[m
+[36m@@ -0,0 +1,128 @@[m
+[32m+[m[32m﻿import { useState } from 'react'[m
+[32m+[m[32mimport type { FormEvent } from 'react'[m
+[32m+[m[32mimport { nutrientKeys } from '../nutrition/types.ts'[m
+[32m+[m[32mimport type { Nutrient, Nutrition } from '../nutrition/types.ts'[m
+[32m+[m[32mimport { nutrientLabels } from '../nutrition/labels.ts'[m
+[32m+[m[32mimport { formatNutrient } from '../utils/nutritionAggregation.ts'[m
+[32m+[m[32mimport { validateManualGoals } from '../utils/nutritionCalculator.ts'[m
+[32m+[m[32mimport { useNutritionGoals } from '../services/useNutritionGoals.ts'[m
+[32m+[m[32mimport type { NutritionServices, SavedGoals } from '../services/nutrition.ts'[m
+[32m+[m[32mimport '../styles/dashboard.css'[m
+[32m+[m
+[32m+[m[32mfunction fieldsFrom(targets: Nutrition | null): Record<Nutrient, string> {[m
+[32m+[m[32m  return {[m
+[32m+[m[32m    kcal: targets ? String(targets.kcal) : '',[m
+[32m+[m[32m    proteinG: targets ? String(targets.proteinG) : '',[m
+[32m+[m[32m    carbsG: targets ? String(targets.carbsG) : '',[m
+[32m+[m[32m    fatG: targets ? String(targets.fatG) : '',[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mfunction GoalForm({ services, saved, estimate }: {[m
+[32m+[m[32m  services: NutritionServices[m
+[32m+[m[32m  saved: SavedGoals | null[m
+[32m+[m[32m  estimate: Nutrition | null[m
+[32m+[m[32m}) {[m
+[32m+[m[32m  const [fields, setFields] = useState(() => fieldsFrom(saved?.targets ?? estimate))[m
+[32m+[m[32m  const [origin, setOrigin] = useState(saved?.origin ?? (estimate ? 'estimated' : 'manual'))[m
+[32m+[m[32m  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')[m
+[32m+[m[32m  const [submitted, setSubmitted] = useState(false)[m
+[32m+[m[32m  const numeric = (key: Nutrient) => fields[key].trim() ? Number(fields[key]) : NaN[m
+[32m+[m[32m  const targets = { kcal: numeric('kcal'), proteinG: numeric('proteinG'), carbsG: numeric('carbsG'), fatG: numeric('fatG') }[m
+[32m+[m[32m  const validation = validateManualGoals(targets)[m
+[32m+[m
+[32m+[m[32m  async function save(event: FormEvent<HTMLFormElement>) {[m
+[32m+[m[32m    event.preventDefault()[m
+[32m+[m[32m    setSubmitted(true)[m
+[32m+[m[32m    if (!validation.ok || status === 'saving') return[m
+[32m+[m[32m    setStatus('saving')[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      await services.saveGoals({ targets, origin })[m
+[32m+[m[32m      setStatus('saved')[m
+[32m+[m[32m      setSubmitted(false)[m
+[32m+[m[32m    } catch {[m
+[32m+[m[32m      setStatus('error')[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function restore() {[m
+[32m+[m[32m    setFields(fieldsFrom(estimate))[m
+[32m+[m[32m    setOrigin('estimated')[m
+[32m+[m[32m    setStatus('idle')[m
+[32m+[m[32m    setSubmitted(false)[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <div className="nutrition-grid">[m
+[32m+[m[32m      <section className="nutrition-panel" aria-labelledby="estimates-title">[m
+[32m+[m[32m        <h2 id="estimates-title">Daily estimate</h2>[m
+[32m+[m[32m        {estimate ? ([m
+[32m+[m[32m          <>[m
+[32m+[m[32m            <dl className="nutrition-details">[m
+[32m+[m[32m              {nutrientKeys.map(key => ([m
+[32m+[m[32m                <div key={key}><dt>{nutrientLabels[key]}</dt><dd>{formatNutrient(estimate[key], key)}</dd></div>[m
+[32m+[m[32m              ))}[m
+[32m+[m[32m            </dl>[m
+[32m+[m[32m            <button type="button" onClick={restore} disabled={status === 'saving'} form="nutrition-goals-form">Restore estimate</button>[m
+[32m+[m[32m            <p className="nutrition-muted">Save your goals to apply the estimate.</p>[m
+[32m+[m[32m          </>[m
+[32m+[m[32m        ) : <p>An estimate is unavailable. You can enter your own targets.</p>}[m
+[32m+[m[32m      </section>[m
+[32m+[m[32m      <section className="nutrition-panel" aria-labelledby="targets-title">[m
+[32m+[m[32m        <h2 id="targets-title">Your daily targets</h2>[m
+[32m+[m[32m        <form id="nutrition-goals-form" onSubmit={save} noValidate>[m
+[32m+[m[32m          <fieldset className="nutrition-fields" disabled={status === 'saving'} aria-label="Daily targets">[m
+[32m+[m[32m            {nutrientKeys.map(key => {[m
+[32m+[m[32m              const invalid = submitted && !validation.ok && validation.invalidFields.some(field => field === key)[m
+[32m+[m[32m              return ([m
+[32m+[m[32m                <div key={key}>[m
+[32m+[m[32m                  <label htmlFor={key}>{nutrientLabels[key]} ({key === 'kcal' ? 'kcal' : 'g'})</label>[m
+[32m+[m[32m                  <input id={key} name={key} type="number" min={0} step="any" required value={fields[key]}[m
+[32m+[m[32m                    aria-invalid={invalid} aria-describedby={invalid ? `${key}-error` : undefined}[m
+[32m+[m[32m                    onChange={event => {[m
+[32m+[m[32m                      setFields({ ...fields, [key]: event.target.value })[m
+[32m+[m[32m                      setOrigin('manual')[m
+[32m+[m[32m                      setStatus('idle')[m
+[32m+[m[32m                    }} />[m
+[32m+[m[32m                  {invalid && <p id={`${key}-error`} className="nutrition-over">[m
+[32m+[m[32m                    {key === 'kcal' ? 'Enter a number greater than zero.' : 'Enter zero or a positive number.'}[m
+[32m+[m[32m                  </p>}[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m              )[m
+[32m+[m[32m            })}[m
+[32m+[m[32m          </fieldset>[m
+[32m+[m[32m          {submitted && !validation.ok && <p role="alert">Check the highlighted targets.</p>}[m
+[32m+[m[32m          {validation.ok && validation.hasMismatch && ([m
+[32m+[m[32m            <p className="nutrition-over" role="status">[m
+[32m+[m[32m              Your macros imply {formatNutrient(validation.macroKcal, 'kcal')}, {formatNutrient(Math.abs(validation.differenceKcal), 'kcal')}{' '}[m
+[32m+[m[32m              {validation.differenceKcal > 0 ? 'above' : 'below'} your calorie target. You can still save.[m
+[32m+[m[32m            </p>[m
+[32m+[m[32m          )}[m
+[32m+[m[32m          <button className="nutrition-primary" disabled={status === 'saving'}>{status === 'saving' ? 'Saving…' : 'Save goals'}</button>[m
+[32m+[m[32m          {status === 'saved' && <p role="status">Goals saved.</p>}[m
+[32m+[m[32m          {status === 'error' && <p role="alert">Couldn’t save your goals. Try again.</p>}[m
+[32m+[m[32m        </form>[m
+[32m+[m[32m      </section>[m
+[32m+[m[32m    </div>[m
+[32m+[m[32m  )[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function Goals({ services, dashboardHref, fictional = false }: {[m
+[32m+[m[32m  services: NutritionServices[m
+[32m+[m[32m  dashboardHref: string[m
+[32m+[m[32m  fictional?: boolean[m
+[32m+[m[32m}) {[m
+[32m+[m[32m  const { state, retry } = useNutritionGoals(services)[m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <main className="nutrition-shell">[m
+[32m+[m[32m      <header className="nutrition-header">[m
+[32m+[m[32m        {fictional && <p className="nutrition-fixture">Fictional data preview</p>}[m
+[32m+[m[32m        <h1>Nutrition goals</h1>[m
+[32m+[m[32m        <nav aria-label="Nutrition navigation"><a href={dashboardHref}>Back to dashboard</a></nav>[m
+[32m+[m[32m      </header>[m
+[32m+[m[32m      {state.status === 'loading' && <p role="status">Loading nutrition goals…</p>}[m
+[32m+[m[32m      {state.status === 'error' && <div role="alert">Couldn’t load nutrition goals. <button onClick={retry}>Retry goals</button></div>}[m
+[32m+[m[32m      {state.status === 'ready' && <GoalForm services={services} saved={state.saved} estimate={state.estimate} />}[m
+[32m+[m[32m    </main>[m
+[32m+[m[32m  )[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/pages/NutritionPreview.tsx b/frontend/src/pages/NutritionPreview.tsx[m
+[1mnew file mode 100644[m
+[1mindex 0000000..d08634c[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/pages/NutritionPreview.tsx[m
+[36m@@ -0,0 +1,30 @@[m
+[32m+[m[32m﻿import { useState } from 'react'[m
+[32m+[m[32mimport { Dashboard } from './Dashboard.tsx'[m
+[32m+[m[32mimport { Goals } from './Goals.tsx'[m
+[32m+[m[32mimport { createFictionalNutritionServices } from '../services/nutrition.ts'[m
+[32m+[m[32mimport type { MealFixture } from '../services/nutrition.ts'[m
+[32m+[m
+[32m+[m[32mexport function NutritionPreview() {[m
+[32m+[m[32m  const query = new URLSearchParams(window.location.search)[m
+[32m+[m[32m  const fixture = query.get('meals')[m
+[32m+[m[32m  const mealFixture: MealFixture = fixture === 'empty' || fixture === 'over' || fixture === 'error' ? fixture : 'sample'[m
+[32m+[m[32m  const [services] = useState(() => createFictionalNutritionServices({[m
+[32m+[m[32m    storage: {[m
+[32m+[m[32m      getItem: key => window.localStorage.getItem(key),[m
+[32m+[m[32m      setItem: (key, value) => window.localStorage.setItem(key, value),[m
+[32m+[m[32m    },[m
+[32m+[m[32m    mealFixture,[m
+[32m+[m[32m    missingProfile: query.get('profile') === 'missing',[m
+[32m+[m[32m    goalError: query.get('goals') === 'error',[m
+[32m+[m[32m  }))[m
+[32m+[m
+[32m+[m[32m  function href(view: 'dashboard' | 'goals') {[m
+[32m+[m[32m    const next = new URLSearchParams(query)[m
+[32m+[m[32m    next.set('view', view)[m
+[32m+[m[32m    return `?${next}`[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  return query.get('view') === 'goals'[m
+[32m+[m[32m    ? <Goals services={services} dashboardHref={href('dashboard')} fictional />[m
+[32m+[m[32m    : <Dashboard services={services} goalsHref={href('goals')} fictional />[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/services/nutrition.ts b/frontend/src/services/nutrition.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e7d54b8[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/services/nutrition.ts[m
+[36m@@ -0,0 +1,66 @@[m
+[32m+[m[32m﻿import type { Meal, Nutrition, NutritionProfile } from '../nutrition/types.ts'[m
+[32m+[m
+[32m+[m[32mexport interface SavedGoals {[m
+[32m+[m[32m  targets: Nutrition[m
+[32m+[m[32m  origin: 'manual' | 'estimated'[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport interface NutritionServices {[m
+[32m+[m[32m  readProfile(): Promise<NutritionProfile | null>[m
+[32m+[m[32m  readGoals(): Promise<SavedGoals | null>[m
+[32m+[m[32m  saveGoals(goals: SavedGoals): Promise<void>[m
+[32m+[m[32m  readMeals(start: Date, end: Date): Promise<readonly Meal[]>[m
+[32m+[m[32m  subscribeToMeals?(refresh: () => void): () => void[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport type MealFixture = 'sample' | 'empty' | 'over' | 'error'[m
+[32m+[m
+[32m+[m[32mexport function createFictionalNutritionServices(options: {[m
+[32m+[m[32m  storage: Pick<Storage, 'getItem' | 'setItem'>[m
+[32m+[m[32m  mealFixture?: MealFixture[m
+[32m+[m[32m  missingProfile?: boolean[m
+[32m+[m[32m  goalError?: boolean[m
+[32m+[m[32m}): NutritionServices {[m
+[32m+[m[32m  const key = 'supperly:nutrition:fictional-user'[m
+[32m+[m[32m  return {[m
+[32m+[m[32m    async readProfile() {[m
+[32m+[m[32m      return options.missingProfile ? null : {[m
+[32m+[m[32m        ageYears: 30, heightCm: 170, weightKg: 65,[m
+[32m+[m[32m        activity: 'light', goal: 'maintain', equationSex: 'female',[m
+[32m+[m[32m      }[m
+[32m+[m[32m    },[m
+[32m+[m[32m    async readGoals() {[m
+[32m+[m[32m      if (options.goalError) throw new Error('Fictional goal read failed')[m
+[32m+[m[32m      const saved = options.storage.getItem(key)[m
+[32m+[m[32m      return saved ? JSON.parse(saved) as SavedGoals : null[m
+[32m+[m[32m    },[m
+[32m+[m[32m    async saveGoals(goals) {[m
+[32m+[m[32m      options.storage.setItem(key, JSON.stringify(goals))[m
+[32m+[m[32m    },[m
+[32m+[m[32m    async readMeals(start, end) {[m
+[32m+[m[32m      if (options.mealFixture === 'error') throw new Error('Fictional meal read failed')[m
+[32m+[m[32m      if (options.mealFixture === 'empty') return [][m
+[32m+[m[32m      const meals: Meal[] = [[m
+[32m+[m[32m        {[m
+[32m+[m[32m          id: 'breakfast', userId: 'fictional-user',[m
+[32m+[m[32m          consumedAt: new Date(start.getTime() + 8 * 3_600_000).toISOString(),[m
+[32m+[m[32m          items: [[m
+[32m+[m[32m            { id: 'oats', name: 'Berry overnight oats', nutrition: { kcal: 350, proteinG: 15, carbsG: 52, fatG: 9 } },[m
+[32m+[m[32m            { id: 'yogurt', name: 'Greek yogurt', nutrition: { kcal: 120, proteinG: 16, carbsG: 8, fatG: 3 } },[m
+[32m+[m[32m          ],[m
+[32m+[m[32m        },[m
+[32m+[m[32m        {[m
+[32m+[m[32m          id: 'lunch', userId: 'fictional-user',[m
+[32m+[m[32m          consumedAt: new Date(start.getTime() + 12 * 3_600_000).toISOString(),[m
+[32m+[m[32m          items: [{[m
+[32m+[m[32m            id: 'bowl', name: 'Chicken and quinoa bowl',[m
+[32m+[m[32m            nutrition: options.mealFixture === 'over'[m
+[32m+[m[32m              ? { kcal: 2200, proteinG: 125, carbsG: 280, fatG: 68 }[m
+[32m+[m[32m              : { kcal: 540, proteinG: 39, carbsG: 61, fatG: 17 },[m
+[32m+[m[32m          }],[m
+[32m+[m[32m        },[m
+[32m+[m[32m      ][m
+[32m+[m[32m      return meals.filter(meal => Date.parse(meal.consumedAt) < end.getTime())[m
+[32m+[m[32m    },[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/services/useNutritionGoals.ts b/frontend/src/services/useNutritionGoals.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b4cd11a[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/services/useNutritionGoals.ts[m
+[36m@@ -0,0 +1,35 @@[m
+[32m+[m[32m﻿import { useEffect, useState } from 'react'[m
+[32m+[m[32mimport { estimateNutrition } from '../utils/nutritionCalculator.ts'[m
+[32m+[m[32mimport type { NutritionServices, SavedGoals } from './nutrition.ts'[m
+[32m+[m[32mimport type { Nutrition } from '../nutrition/types.ts'[m
+[32m+[m
+[32m+[m[32mtype GoalState =[m
+[32m+[m[32m  | { status: 'loading' | 'error' }[m
+[32m+[m[32m  | { status: 'ready'; saved: SavedGoals | null; estimate: Nutrition | null }[m
+[32m+[m
+[32m+[m[32mexport function useNutritionGoals(services: NutritionServices) {[m
+[32m+[m[32m  const [state, setState] = useState<GoalState>({ status: 'loading' })[m
+[32m+[m[32m  const [attempt, setAttempt] = useState(0)[m
+[32m+[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    let active = true[m
+[32m+[m[32m    async function load() {[m
+[32m+[m[32m      try {[m
+[32m+[m[32m        const saved = await services.readGoals()[m
+[32m+[m[32m        const profile = await services.readProfile().catch(() => null)[m
+[32m+[m[32m        const estimate = profile && estimateNutrition(profile)[m
+[32m+[m[32m        if (active) setState({ status: 'ready', saved, estimate: estimate?.ok ? estimate.targets : null })[m
+[32m+[m[32m      } catch {[m
+[32m+[m[32m        if (active) setState({ status: 'error' })[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m[32m    void load()[m
+[32m+[m[32m    return () => { active = false }[m
+[32m+[m[32m  }, [services, attempt])[m
+[32m+[m
+[32m+[m[32m  function retry() {[m
+[32m+[m[32m    setState({ status: 'loading' })[m
+[32m+[m[32m    setAttempt(value => value + 1)[m
+[32m+[m[32m  }[m
+[32m+[m[32m  return { state, retry }[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/styles/dashboard.css b/frontend/src/styles/dashboard.css[m
+[1mnew file mode 100644[m
+[1mindex 0000000..d99f752[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/styles/dashboard.css[m
+[36m@@ -0,0 +1,95 @@[m
+[32m+[m[32m﻿.nutrition-shell {[m
+[32m+[m[32m  --ink: #18352a;[m
+[32m+[m[32m  --muted: #53685e;[m
+[32m+[m[32m  --accent: #176249;[m
+[32m+[m[32m  --border: #d3e2d9;[m
+[32m+[m[32m  box-sizing: border-box;[m
+[32m+[m[32m  width: min(100%, 72rem);[m
+[32m+[m[32m  min-height: 100vh;[m
+[32m+[m[32m  margin-inline: auto;[m
+[32m+[m[32m  padding: clamp(1rem, 4vw, 3rem);[m
+[32m+[m[32m  background: #f5f9f5;[m
+[32m+[m[32m  color: var(--ink);[m
+[32m+[m[32m  font: 1rem/1.5 system-ui, sans-serif;[m
+[32m+[m[32m  color-scheme: light;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.nutrition-shell *, .nutrition-shell *::before, .nutrition-shell *::after { box-sizing: inherit; }[m
+[32m+[m[32m.nutrition-shell h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; margin: 0; }[m
+[32m+[m[32m.nutrition-shell h2 { font-size: 1.35rem; margin: 0 0 1rem; }[m
+[32m+[m[32m.nutrition-shell h3 { font-size: 1rem; margin: 0; }[m
+[32m+[m[32m.nutrition-shell p { margin-block: .5rem; }[m
+[32m+[m[32m.nutrition-header { margin-bottom: 1.5rem; }[m
+[32m+[m[32m.nutrition-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1rem; }[m
+[32m+[m[32m.nutrition-header nav a { display: inline-flex; align-items: center; min-height: 44px; }[m
+[32m+[m[32m.nutrition-header nav span, .nutrition-muted { color: var(--muted); }[m
+[32m+[m[32m.nutrition-fixture { color: var(--accent); font-weight: 700; }[m
+[32m+[m[32m.nutrition-shell a { color: var(--accent); text-underline-offset: .2em; }[m
+[32m+[m
+[32m+[m[32m.nutrition-grid { display: grid; gap: 1rem; align-items: start; }[m
+[32m+[m[32m.nutrition-panel {[m
+[32m+[m[32m  min-width: 0;[m
+[32m+[m[32m  border: 1px solid var(--border);[m
+[32m+[m[32m  border-radius: 1rem;[m
+[32m+[m[32m  background: white;[m
+[32m+[m[32m  padding: clamp(1rem, 3vw, 1.75rem);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.nutrition-calories {[m
+[32m+[m[32m  padding: 1rem;[m
+[32m+[m[32m  border-radius: .75rem;[m
+[32m+[m[32m  background: #e7f3eb;[m
+[32m+[m[32m}[m
+[32m+[m[32m.nutrition-values strong { font-variant-numeric: tabular-nums; }[m
+[32m+[m[32m.nutrition-calories .nutrition-values strong { font-size: clamp(1.5rem, 5vw, 2.25rem); }[m
+[32m+[m[32m.nutrition-shell progress { display: block; width: 100%; height: .85rem; accent-color: var(--accent); }[m
+[32m+[m[32m.nutrition-macros { display: grid; gap: .9rem; margin-top: 1rem; }[m
+[32m+[m[32m.nutrition-over { color: #8a3b20; }[m
+[32m+[m
+[32m+[m[32m.nutrition-meals { list-style: none; padding: 0; }[m
+[32m+[m[32m.nutrition-meals > li { border-bottom: 1px solid var(--border); padding-block: .75rem; }[m
+[32m+[m[32m.nutrition-meals ul { padding-inline-start: 1.25rem; margin-top: .35rem; }[m
+[32m+[m[32m.nutrition-details {[m
+[32m+[m[32m  display: grid;[m
+[32m+[m[32m  grid-template-columns: repeat(2, minmax(0, 1fr));[m
+[32m+[m[32m  gap: .5rem;[m
+[32m+[m[32m  margin-block: .75rem;[m
+[32m+[m[32m  overflow-wrap: anywhere;[m
+[32m+[m[32m}[m
+[32m+[m[32m.nutrition-details dt { font-size: .85rem; color: var(--muted); }[m
+[32m+[m[32m.nutrition-details dd { margin: 0; font-weight: 700; }[m
+[32m+[m
+[32m+[m[32m.nutrition-fields { border: 0; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; min-width: 0; }[m
+[32m+[m[32m.nutrition-fields label { display: block; font-weight: 650; }[m
+[32m+[m[32m.nutrition-fields input {[m
+[32m+[m[32m  display: block;[m
+[32m+[m[32m  width: 100%;[m
+[32m+[m[32m  min-height: 44px;[m
+[32m+[m[32m  padding: .5rem .7rem;[m
+[32m+[m[32m  border: 1px solid #779488;[m
+[32m+[m[32m  border-radius: .4rem;[m
+[32m+[m[32m  color: var(--ink);[m
+[32m+[m[32m  background: white;[m
+[32m+[m[32m  font: inherit;[m
+[32m+[m[32m}[m
+[32m+[m[32m.nutrition-fields input[aria-invalid="true"] { border-color: #8a3b20; }[m
+[32m+[m[32m.nutrition-shell button, .nutrition-shell .nutrition-primary {[m
+[32m+[m[32m  display: inline-flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  min-height: 44px;[m
+[32m+[m[32m  padding: .5rem .9rem;[m
+[32m+[m[32m  border: 1px solid var(--accent);[m
+[32m+[m[32m  border-radius: .5rem;[m
+[32m+[m[32m  color: var(--accent);[m
+[32m+[m[32m  background: white;[m
+[32m+[m[32m  font: inherit;[m
+[32m+[m[32m  font-weight: 650;[m
+[32m+[m[32m  cursor: pointer;[m
+[32m+[m[32m}[m
+[32m+[m[32m.nutrition-shell .nutrition-primary { background: var(--accent); color: white; text-decoration: none; }[m
+[32m+[m[32m.nutrition-shell button:disabled { opacity: .65; cursor: default; }[m
+[32m+[m[32m.nutrition-shell :is(button, a, input):focus-visible { outline: 3px solid #005a90; outline-offset: 3px; }[m
+[32m+[m
+[32m+[m[32m@media (min-width: 52rem) {[m
+[32m+[m[32m  .nutrition-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/utils/nutritionAggregation.ts b/frontend/src/utils/nutritionAggregation.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c325ca6[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/utils/nutritionAggregation.ts[m
+[36m@@ -0,0 +1,52 @@[m
+[32m+[m[32mimport { nutrientKeys } from '../nutrition/types.ts'[m
+[32m+[m[32mimport type { Meal, Nutrient, Nutrition } from '../nutrition/types.ts'[m
+[32m+[m
+[32m+[m[32mexport function localDayBounds(date: Date): { start: Date; end: Date } {[m
+[32m+[m[32m  const start = new Date(date)[m
+[32m+[m[32m  start.setHours(0, 0, 0, 0)[m
+[32m+[m[32m  const end = new Date(start)[m
+[32m+[m[32m  end.setDate(end.getDate() + 1)[m
+[32m+[m[32m  end.setHours(0, 0, 0, 0)[m
+[32m+[m[32m  return { start, end }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function mealsOnLocalDate(meals: readonly Meal[], date: Date): Meal[] {[m
+[32m+[m[32m  const { start, end } = localDayBounds(date)[m
+[32m+[m[32m  return meals.filter(meal => {[m
+[32m+[m[32m    const timestamp = Date.parse(meal.consumedAt)[m
+[32m+[m[32m    return timestamp >= start.getTime() && timestamp < end.getTime()[m
+[32m+[m[32m  })[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mfunction sumNutrition(values: readonly Nutrition[]): Nutrition {[m
+[32m+[m[32m  const total = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }[m
+[32m+[m[32m  for (const value of values) {[m
+[32m+[m[32m    for (const key of nutrientKeys) total[key] += value[key][m
+[32m+[m[32m  }[m
+[32m+[m[32m  return total[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function mealNutrition(meal: Meal): Nutrition {[m
+[32m+[m[32m  return meal.totals ?? sumNutrition(meal.items.map(item => item.nutrition))[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function aggregateMeals(meals: readonly Meal[]): Nutrition {[m
+[32m+[m[32m  return sumNutrition(meals.map(mealNutrition))[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function nutrientProgress(consumed: number, target: number) {[m
+[32m+[m[32m  const percentage = target > 0 ? consumed / target * 100 : null[m
+[32m+[m[32m  return {[m
+[32m+[m[32m    remaining: Math.max(0, target - consumed),[m
+[32m+[m[32m    over: Math.max(0, consumed - target),[m
+[32m+[m[32m    percentage,[m
+[32m+[m[32m    fillPercentage: percentage === null ? 0 : Math.min(100, percentage),[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function formatNutrient(value: number, nutrient: Nutrient, locale?: string): string {[m
+[32m+[m[32m  const formatted = new Intl.NumberFormat(locale, {[m
+[32m+[m[32m    maximumFractionDigits: nutrient === 'kcal' ? 0 : 1,[m
+[32m+[m[32m  }).format(value)[m
+[32m+[m[32m  return `${formatted} ${nutrient === 'kcal' ? 'kcal' : 'g'}`[m
+[32m+[m[32m}[m
+[1mdiff --git a/frontend/src/utils/nutritionCalculator.ts b/frontend/src/utils/nutritionCalculator.ts[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2d5afec[m
+[1m--- /dev/null[m
+[1m+++ b/frontend/src/utils/nutritionCalculator.ts[m
+[36m@@ -0,0 +1,66 @@[m
+[32m+[m[32mimport { nutrientKeys } from '../nutrition/types.ts'[m
+[32m+[m[32mimport type { Nutrition, NutritionProfile } from '../nutrition/types.ts'[m
+[32m+[m
+[32m+[m[32mconst activityFactors = { light: 1.55, moderate: 1.8, vigorous: 2.2 }[m
+[32m+[m[32mconst goalFactors = { lose: 0.9, maintain: 1, gain: 1.1 }[m
+[32m+[m[32mconst sexCoefficients = { male: 5, female: -161 }[m
+[32m+[m
+[32m+[m[32mtype Estimate =[m
+[32m+[m[32m  | { ok: true; restingEnergyKcal: number; tdeeKcal: number; targets: Nutrition }[m
+[32m+[m[32m  | { ok: false; reason: string }[m
+[32m+[m
+[32m+[m[32mfunction isPositive(value: number | null | undefined): value is number {[m
+[32m+[m[32m  return typeof value === 'number' && Number.isFinite(value) && value > 0[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function estimateNutrition(profile: NutritionProfile): Estimate {[m
+[32m+[m[32m  const { ageYears, heightCm, weightKg, activity, goal, equationSex } = profile[m
+[32m+[m[32m  if (!isPositive(ageYears) || !Number.isInteger(ageYears) || ageYears < 19 || ageYears > 78) {[m
+[32m+[m[32m    return { ok: false, reason: 'Estimation requires an age from 19 to 78.' }[m
+[32m+[m[32m  }[m
+[32m+[m[32m  if (!isPositive(heightCm) || !isPositive(weightKg)) {[m
+[32m+[m[32m    return { ok: false, reason: 'Enter a positive height in cm and weight in kg.' }[m
+[32m+[m[32m  }[m
+[32m+[m[32m  if (!activity || !Object.hasOwn(activityFactors, activity)) {[m
+[32m+[m[32m    return { ok: false, reason: 'Select an activity level.' }[m
+[32m+[m[32m  }[m
+[32m+[m[32m  if (!goal || !Object.hasOwn(goalFactors, goal)) {[m
+[32m+[m[32m    return { ok: false, reason: 'Select a fitness goal.' }[m
+[32m+[m[32m  }[m
+[32m+[m[32m  if (!equationSex || !Object.hasOwn(sexCoefficients, equationSex)) {[m
+[32m+[m[32m    return { ok: false, reason: 'Choose an input for the equation or set goals manually.' }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  const restingEnergyKcal = 9.99 * weightKg + 6.25 * heightCm - 4.92 * ageYears[m
+[32m+[m[32m    + sexCoefficients[equationSex][m
+[32m+[m[32m  const tdeeKcal = restingEnergyKcal * activityFactors[activity][m
+[32m+[m[32m  const kcal = tdeeKcal * goalFactors[goal][m
+[32m+[m[32m  if (!isPositive(kcal) || Math.round(kcal) === 0) {[m
+[32m+[m[32m    return { ok: false, reason: 'These profile values do not produce a usable estimate.' }[m
+[32m+[m[32m  }[m
+[32m+[m[32m  return {[m
+[32m+[m[32m    ok: true,[m
+[32m+[m[32m    restingEnergyKcal,[m
+[32m+[m[32m    tdeeKcal,[m
+[32m+[m[32m    targets: {[m
+[32m+[m[32m      kcal: Math.round(kcal),[m
+[32m+[m[32m      proteinG: Math.round(kcal * 0.20 / 4),[m
+[32m+[m[32m      carbsG: Math.round(kcal * 0.50 / 4),[m
+[32m+[m[32m      fatG: Math.round(kcal * 0.30 / 9),[m
+[32m+[m[32m    },[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mexport function validateManualGoals(targets: Nutrition) {[m
+[32m+[m[32m  const invalidFields = nutrientKeys.filter(key =>[m
+[32m+[m[32m    !Number.isFinite(targets[key]) || targets[key] < 0 || (key === 'kcal' && targets[key] === 0),[m
+[32m+[m[32m  )[m
+[32m+[m[32m  if (invalidFields.length > 0) return { ok: false as const, invalidFields }[m
+[32m+[m
+[32m+[m[32m  const macroKcal = 4 * targets.proteinG + 4 * targets.carbsG + 9 * targets.fatG[m
+[32m+[m[32m  if (!Number.isFinite(macroKcal)) {[m
+[32m+[m[32m    return { ok: false as const, invalidFields: ['proteinG', 'carbsG', 'fatG'] as const }[m
+[32m+[m[32m  }[m
+[32m+[m[32m  const differenceKcal = macroKcal - targets.kcal[m
+[32m+[m[32m  return { ok: true as const, macroKcal, differenceKcal, hasMismatch: Math.abs(differenceKcal) > 9 }[m
+[32m+[m[32m}[m
+[1mdiff --git a/tests/frontend/nutrition-preview.test.mjs b/tests/frontend/nutrition-preview.test.mjs[m
+[1mnew file mode 100644[m
+[1mindex 0000000..cc3d60c[m
+[1m--- /dev/null[m
+[1m+++ b/tests/frontend/nutrition-preview.test.mjs[m
+[36m@@ -0,0 +1,37 @@[m
+[32m+[m[32m﻿import assert from 'node:assert/strict'[m
+[32m+[m[32mimport { test } from 'node:test'[m
+[32m+[m[32mimport { createFictionalNutritionServices } from '../../frontend/src/services/nutrition.ts'[m
+[32m+[m[32mimport { aggregateMeals, localDayBounds } from '../../frontend/src/utils/nutritionAggregation.ts'[m
+[32m+[m
+[32m+[m[32mfunction fixtureStorage() {[m
+[32m+[m[32m  const records = new Map()[m
+[32m+[m[32m  return {[m
+[32m+[m[32m    getItem: key => records.get(key) ?? null,[m
+[32m+[m[32m    setItem: (key, value) => records.set(key, value),[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mtest('fictional explicit saves survive recreating the service and keep their origin', async () => {[m
+[32m+[m[32m  const storage = fixtureStorage()[m
+[32m+[m[32m  const create = () => createFictionalNutritionServices({ storage })[m
+[32m+[m[32m  assert.equal(await create().readGoals(), null)[m
+[32m+[m[32m  assert.ok(await create().readProfile())[m
+[32m+[m[32m  assert.equal(await create().readGoals(), null)[m
+[32m+[m[32m  const targets = { kcal: 2000, proteinG: 100, carbsG: 250, fatG: 67 }[m
+[32m+[m[32m  await create().saveGoals({ targets, origin: 'manual' })[m
+[32m+[m[32m  assert.deepEqual(await create().readGoals(), { targets, origin: 'manual' })[m
+[32m+[m[32m  await create().saveGoals({ targets, origin: 'estimated' })[m
+[32m+[m[32m  assert.deepEqual(await create().readGoals(), { targets, origin: 'estimated' })[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('fictional services expose empty meals, overages and load failures', async () => {[m
+[32m+[m[32m  const storage = fixtureStorage()[m
+[32m+[m[32m  const { start, end } = localDayBounds(new Date(2026, 11, 2, 12))[m
+[32m+[m[32m  const create = mealFixture => createFictionalNutritionServices({ storage, mealFixture })[m
+[32m+[m[32m  assert.deepEqual(await create('empty').readMeals(start, end), [])[m
+[32m+[m[32m  assert.ok(aggregateMeals(await create('over').readMeals(start, end)).kcal > 2000)[m
+[32m+[m[32m  await assert.rejects(create('error').readMeals(start, end))[m
+[32m+[m[32m  const missing = createFictionalNutritionServices({ storage, missingProfile: true, goalError: true })[m
+[32m+[m[32m  assert.equal(await missing.readProfile(), null)[m
+[32m+[m[32m  await assert.rejects(missing.readGoals())[m
+[32m+[m[32m})[m
+[1mdiff --git a/tests/frontend/nutrition.test.mjs b/tests/frontend/nutrition.test.mjs[m
+[1mnew file mode 100644[m
+[1mindex 0000000..f8da4df[m
+[1m--- /dev/null[m
+[1m+++ b/tests/frontend/nutrition.test.mjs[m
+[36m@@ -0,0 +1,113 @@[m
+[32m+[m[32m﻿import assert from 'node:assert/strict'[m
+[32m+[m[32mimport { test } from 'node:test'[m
+[32m+[m[32mimport { estimateNutrition, validateManualGoals } from '../../frontend/src/utils/nutritionCalculator.ts'[m
+[32m+[m[32mimport {[m
+[32m+[m[32m  aggregateMeals, formatNutrient, localDayBounds, mealsOnLocalDate, nutrientProgress,[m
+[32m+[m[32m} from '../../frontend/src/utils/nutritionAggregation.ts'[m
+[32m+[m
+[32m+[m[32mprocess.env.TZ = 'America/New_York'[m
+[32m+[m
+[32m+[m[32mconst fictionalProfile = {[m
+[32m+[m[32m  ageYears: 30, heightCm: 175, weightKg: 75,[m
+[32m+[m[32m  activity: 'moderate', goal: 'lose', equationSex: 'male',[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mconst item = {[m
+[32m+[m[32m  id: 'fictional-item', name: 'Example lunch',[m
+[32m+[m[32m  nutrition: { kcal: 400, proteinG: 25, carbsG: 48, fatG: 12 },[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mfunction fictionalMeal(id, consumedAt, totals) {[m
+[32m+[m[32m  return { id, userId: 'fictional-user', consumedAt, items: [item], totals }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mtest('resting energy, maintenance expenditure, and macro targets match the hand calculation', () => {[m
+[32m+[m[32m  const estimate = estimateNutrition(fictionalProfile)[m
+[32m+[m[32m  assert.equal(estimate.ok, true)[m
+[32m+[m[32m  assert.ok(Math.abs(estimate.restingEnergyKcal - 1700.40) < 1e-9)[m
+[32m+[m[32m  assert.ok(Math.abs(estimate.tdeeKcal - 3060.72) < 1e-9)[m
+[32m+[m[32m  assert.deepEqual(estimate.targets, { kcal: 2755, proteinG: 138, carbsG: 344, fatG: 92 })[m
+[32m+[m[32m  assert.equal(validateManualGoals(estimate.targets).hasMismatch, false)[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('the second coefficient and the other activity and goal choices work', () => {[m
+[32m+[m[32m  const maintain = estimateNutrition({ ...fictionalProfile, equationSex: 'female', activity: 'light', goal: 'maintain' })[m
+[32m+[m[32m  assert.equal(maintain.ok, true)[m
+[32m+[m[32m  assert.ok(Math.abs(maintain.restingEnergyKcal - 1534.4) < 1e-9)[m
+[32m+[m[32m  assert.ok(Math.abs(maintain.tdeeKcal - 2378.32) < 1e-9)[m
+[32m+[m[32m  assert.equal(maintain.targets.kcal, 2378)[m
+[32m+[m[32m  const gain = estimateNutrition({ ...fictionalProfile, activity: 'vigorous', goal: 'gain' })[m
+[32m+[m[32m  assert.equal(gain.ok, true)[m
+[32m+[m[32m  assert.equal(gain.targets.kcal, 4115)[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('incomplete or invalid profiles fail with a reason', () => {[m
+[32m+[m[32m  for (const overrides of [[m
+[32m+[m[32m    { ageYears: 18 }, { ageYears: 79 }, { ageYears: 25.5 }, { heightCm: Infinity },[m
+[32m+[m[32m    { weightKg: 0 }, { activity: 'unknown' }, { goal: null }, { equationSex: undefined },[m
+[32m+[m[32m    { weightKg: 1, heightCm: 1, equationSex: 'female' },[m
+[32m+[m[32m  ]) {[m
+[32m+[m[32m    const result = estimateNutrition({ ...fictionalProfile, ...overrides })[m
+[32m+[m[32m    assert.equal(result.ok, false)[m
+[32m+[m[32m    assert.ok(result.reason)[m
+[32m+[m[32m  }[m
+[32m+[m[32m  assert.equal(estimateNutrition({}).ok, false)[m
+[32m+[m[32m  for (const ageYears of [19, 78]) {[m
+[32m+[m[32m    assert.equal(estimateNutrition({ ...fictionalProfile, ageYears }).ok, true)[m
+[32m+[m[32m  }[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('manual adjustments report invalid fields and calorie mismatch separately', () => {[m
+[32m+[m[32m  const manual = { kcal: 2000, proteinG: 100, carbsG: 200, fatG: 80 }[m
+[32m+[m[32m  assert.deepEqual(validateManualGoals(manual), {[m
+[32m+[m[32m    ok: true, macroKcal: 1920, differenceKcal: -80, hasMismatch: true,[m
+[32m+[m[32m  })[m
+[32m+[m[32m  assert.equal(validateManualGoals({ ...manual, kcal: 1929 }).hasMismatch, false)[m
+[32m+[m[32m  assert.equal(validateManualGoals({ ...manual, kcal: 1930 }).hasMismatch, true)[m
+[32m+[m[32m  assert.deepEqual(validateManualGoals({ ...manual, kcal: 0, proteinG: NaN, fatG: -1 }), {[m
+[32m+[m[32m    ok: false, invalidFields: ['kcal', 'proteinG', 'fatG'],[m
+[32m+[m[32m  })[m
+[32m+[m[32m  assert.equal(validateManualGoals({ ...manual, fatG: 0 }).ok, true)[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('local dates include the first instant and exclude the next midnight on DST transitions', () => {[m
+[32m+[m[32m  const spring = new Date(2026, 2, 8, 12)[m
+[32m+[m[32m  const { start, end } = localDayBounds(spring)[m
+[32m+[m[32m  assert.equal(start.toISOString(), '2026-03-08T05:00:00.000Z')[m
+[32m+[m[32m  assert.equal(end.toISOString(), '2026-03-09T04:00:00.000Z')[m
+[32m+[m[32m  const meals = [[m
+[32m+[m[32m    fictionalMeal('before', '2026-03-08T04:59:59Z'),[m
+[32m+[m[32m    fictionalMeal('first', '2026-03-08T00:00:00-05:00'),[m
+[32m+[m[32m    fictionalMeal('last', '2026-03-09T03:59:59Z'),[m
+[32m+[m[32m    fictionalMeal('next', '2026-03-09T04:00:00Z'),[m
+[32m+[m[32m    fictionalMeal('invalid', 'invalid'),[m
+[32m+[m[32m  ][m
+[32m+[m[32m  assert.deepEqual(mealsOnLocalDate(meals, spring).map(meal => meal.id), ['first', 'last'])[m
+[32m+[m[32m  const fall = localDayBounds(new Date(2026, 10, 1, 12))[m
+[32m+[m[32m  assert.equal((fall.end - fall.start) / 3_600_000, 25)[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('meal totals take precedence and missing totals fall back to items', () => {[m
+[32m+[m[32m  const base = fictionalMeal('fallback', '2026-03-08T16:00:00Z')[m
+[32m+[m[32m  const totals = { kcal: 450, proteinG: 28, carbsG: 50, fatG: 14 }[m
+[32m+[m[32m  assert.deepEqual(aggregateMeals([base, { ...base, id: 'with-totals', totals }]), {[m
+[32m+[m[32m    kcal: 850, proteinG: 53, carbsG: 98, fatG: 26,[m
+[32m+[m[32m  })[m
+[32m+[m[32m  const zero = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 }[m
+[32m+[m[32m  assert.deepEqual(aggregateMeals([{ ...base, totals: zero }]), zero)[m
+[32m+[m[32m  assert.deepEqual(aggregateMeals([]), zero)[m
+[32m+[m[32m})[m
+[32m+[m
+[32m+[m[32mtest('progress preserves the overage and formatting uses kcal and grams', () => {[m
+[32m+[m[32m  assert.deepEqual(nutrientProgress(125, 100), {[m
+[32m+[m[32m    remaining: 0, over: 25, percentage: 125, fillPercentage: 100,[m
+[32m+[m[32m  })[m
+[32m+[m[32m  assert.deepEqual(nutrientProgress(0, 100), {[m
+[32m+[m[32m    remaining: 100, over: 0, percentage: 0, fillPercentage: 0,[m
+[32m+[m[32m  })[m
+[32m+[m[32m  assert.deepEqual(nutrientProgress(5, 0), {[m
+[32m+[m[32m    remaining: 0, over: 5, percentage: null, fillPercentage: 0,[m
+[32m+[m[32m  })[m
+[32m+[m[32m  assert.equal(formatNutrient(1234.45, 'kcal', 'en-US'), '1,234 kcal')[m
+[32m+[m[32m  assert.equal(formatNutrient(12.54, 'proteinG', 'en-US'), '12.5 g')[m
+[32m+[m[32m})[m
